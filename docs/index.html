@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 테스트 · Drive 폴더</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f6f7fb; --surface:#fff; --ink:#111827; --muted:#5b6475; --line:#e4e7ee;
+  --accent:#1d4ed8; --accent-ink:#fff; --accent-soft:#eaf0ff; --danger:#b42318; --ok:#12805c;
+  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+  font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1220; --surface:#151c2e; --ink:#eef1f8; --muted:#9aa5bd; --line:#26304a;
+    --accent:#6b93ff; --accent-ink:#0b1226; --accent-soft:#1b2745; --danger:#ff8a80; --ok:#52d1a2;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 120px}
+
+/* 머리 */
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;margin:0;letter-spacing:-.2px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--danger)}
+.grow{flex:1}
+.search{position:relative;min-width:240px}
+.search input{width:100%;padding:9px 34px 9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--bg)}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);
+  border-radius:10px;padding:9px 14px;font-weight:600;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+a.btn{color:inherit;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent;font-weight:500;color:var(--muted)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger);background:transparent}
+
+/* 경로·도구 */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:15px}
+.crumbs button{border:0;background:none;padding:4px 6px;border-radius:6px;color:var(--muted);font-weight:500}
+.crumbs button:hover{background:var(--accent-soft);color:var(--ink)}
+.crumbs button[aria-current]{color:var(--ink);font-weight:700;cursor:default;background:none}
+.crumbs span{color:var(--muted)}
+.count{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);font-weight:700}
+
+/* 목록 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.head,.row{display:grid;grid-template-columns:minmax(0,1fr) 150px 90px 214px;align-items:center;gap:12px;padding:0 16px}
+.head{height:40px;color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--line);background:var(--bg)}
+.head button{border:0;background:none;text-align:left;padding:0;font-size:12.5px;color:inherit;font-weight:600}
+.head button:hover{color:var(--ink)}
+.row{min-height:58px;border-bottom:1px solid var(--line);position:relative}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--accent-soft)}
+.name{display:flex;align-items:center;gap:12px;min-width:0}
+.name a,.name button.link{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink);
+  text-decoration:none;border:0;background:none;padding:2px 0;text-align:left;cursor:pointer}
+.name a:hover,.name button.link:hover{color:var(--accent);text-decoration:underline}
+.meta{color:var(--muted);font-size:13.5px}
+.acts{display:flex;gap:4px;justify-content:flex-end;opacity:0;transition:opacity .12s}
+.row:hover .acts,.row:focus-within .acts{opacity:1}
+@media (hover:none){.acts{opacity:1}}
+.badge{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:#fff;letter-spacing:.2px}
+.rename{width:100%;padding:6px 8px;border:2px solid var(--accent);border-radius:8px;background:var(--surface)}
+
+/* 격자 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:16px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;
+  background:var(--surface);position:relative}
+.tile:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tile .badge{width:52px;height:52px;font-size:13px}
+.tile .name{display:block}
+.tile .meta{font-size:12.5px}
+.tile .acts{position:absolute;top:8px;right:8px}
+
+/* 상태 */
+.empty{padding:56px 20px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.skel{height:58px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,var(--accent-soft),transparent);
+  background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.banner{background:#fff1f0;color:#7a1b13;border:1px solid #f4b8b1;border-radius:10px;padding:12px 14px;margin-bottom:12px;display:none}
+@media (prefers-color-scheme:dark){.banner{background:#3a1713;color:#ffd0ca;border-color:#7a2b22}}
+
+/* 끌어다 놓기 */
+#drop{position:fixed;inset:0;background:rgba(29,78,216,.14);border:3px dashed var(--accent);display:none;
+  place-items:center;z-index:30;font-size:22px;font-weight:800;color:var(--accent);backdrop-filter:blur(2px)}
+#drop.on{display:grid}
+
+/* 업로드 패널, 알림 */
+#queue{position:fixed;right:20px;bottom:20px;width:340px;max-height:50vh;overflow:auto;z-index:20;display:none}
+#queue .item{padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+#queue .item:last-child{border-bottom:0}
+.bar-track{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);width:0;transition:width .15s}
+.item.done .bar-fill{background:var(--ok)}.item.fail .bar-fill{background:var(--danger)}
+#toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:40;align-items:center}
+.toast{background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;
+  box-shadow:var(--shadow);font-size:14px}
+.toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;padding:0}
+
+/* 대화상자 */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:22px;width:min(420px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,15,30,.45)}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog p{margin:0 0 14px;color:var(--muted);line-height:1.5}
+dialog input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:16px}
+dialog .foot{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px}
+
+
+/* 슬라이드 갤러리 */
+#decks{margin-bottom:22px;display:none}
+#decks h2{font-size:16px;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.deck{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.deck:hover{transform:translateY(-2px);border-color:var(--accent)}
+.dframe{aspect-ratio:16/9;background:var(--accent-soft);display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.dframe img{width:100%;height:100%;object-fit:cover;display:block}
+.dframe img:not([src]){visibility:hidden}
+.dbody{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.dbody strong{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 슬라이드 뷰어 */
+#viewer{width:min(1180px,96vw);height:min(780px,93vh);padding:0;overflow:hidden}
+#viewer[open]{display:flex;flex-direction:column}
+.vhead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.vhead h2{margin:0;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 230px}
+.vmain{display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px;overflow:auto}
+.stage{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9;width:100%;flex:none;display:grid;place-items:center}
+.stage img{width:100%;height:100%;object-fit:contain;transition:opacity .15s}
+.stage img.loading{opacity:.35}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.88);color:#111;font-size:20px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.nav:disabled{opacity:.3;cursor:default}
+.nav.prev{left:12px}.nav.next{right:12px}
+.vinfo{display:flex;align-items:center;gap:12px}
+.vinfo h3{margin:0;font-size:17px;flex:1;line-height:1.35}
+.vinfo .count{white-space:nowrap}
+.vtext{margin:0;padding-left:18px;color:var(--muted);line-height:1.6;font-size:14px}
+.strip{border-left:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.thumb{display:grid;grid-template-columns:20px 1fr;gap:6px;align-items:start;border:2px solid transparent;border-radius:10px;padding:5px;
+  background:none;text-align:left;font-size:12px;color:var(--muted)}
+.thumb:hover{background:var(--accent-soft)}
+.thumb[aria-current=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--surface);display:block}
+.thumb span.t{display:block;margin-top:4px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.thumb b{padding-top:4px;text-align:right}
+@media (max-width:760px){.vbody{grid-template-columns:1fr}.strip{display:none}}
+
+@media (max-width:760px){
+  .head{display:none}
+  .row{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}
+  .row .meta.date,.row .meta.size{display:none}
+  .acts{opacity:1}
+}
+</style>
+<meta name="robots" content="noindex">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>에이전트 테스트</h1>
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></span>
+    <span class="grow"></span>
+    <div class="search"><input id="q" type="search" placeholder="이 폴더에서 검색" aria-label="이 폴더에서 검색" autocomplete="off"><kbd>/</kbd></div>
+    <button class="btn primary" id="signin" style="display:none">Google로 로그인</button>
+    <a class="btn" id="openDrive" href="https://drive.google.com/drive/folders/1a6zK89UDWFmBzKSqBkRIwiPoDGl0oM7h" target="_blank" rel="noopener">Drive에서 열기 ↗</a>
+  </header>
+
+  <div class="banner" id="banner" role="alert"></div>
+
+  <section id="decks" aria-label="슬라이드"></section>
+
+  <div class="bar">
+    <nav class="crumbs" id="crumbs" aria-label="폴더 경로"></nav>
+    <span class="grow"></span>
+    <span class="count" id="count"></span>
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button id="vList" aria-pressed="true">목록</button>
+      <button id="vGrid" aria-pressed="false">격자</button>
+    </div>
+    <button class="btn" id="newFolder">새 폴더</button>
+    <button class="btn primary" id="upload">파일 올리기</button>
+    <input type="file" id="file" multiple hidden>
+  </div>
+
+  <div class="card" id="card" aria-live="polite"></div>
+</div>
+
+<div id="drop">이 폴더에 파일 놓기</div>
+<div id="queue" class="card" aria-live="polite"></div>
+<div id="toasts" role="status"></div>
+
+<dialog id="viewer" aria-label="슬라이드 보기">
+  <div class="vhead">
+    <h2 id="vTitle"></h2>
+    <button class="btn sm" id="vFull">전체 화면</button>
+    <a class="btn sm" id="vOpen" target="_blank" rel="noopener">Google Slides에서 열기 ↗</a>
+    <button class="btn sm primary" id="vClose">닫기</button>
+  </div>
+  <div class="vbody">
+    <div class="vmain">
+      <div class="stage" id="stage">
+        <img id="vImg" alt="">
+        <button class="nav prev" id="vPrev" aria-label="이전 슬라이드">‹</button>
+        <button class="nav next" id="vNext" aria-label="다음 슬라이드">›</button>
+      </div>
+      <div class="vinfo"><h3 id="vSlideTitle"></h3><span class="count" id="vCount"></span></div>
+      <ul class="vtext" id="vText"></ul>
+    </div>
+    <div class="strip" id="strip" role="list"></div>
+  </div>
+</dialog>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+  <h2 id="dlgTitle"></h2><p id="dlgMsg"></p>
+  <input id="dlgInput" autocomplete="off">
+  <div class="foot"><button class="btn primary" value="ok" id="dlgOk">확인</button><button class="btn" value="cancel" formnovalidate>취소</button></div>
+</form></dialog>
+
+<script>
+const ROOT="1a6zK89UDWFmBzKSqBkRIwiPoDGl0oM7h", ROOT_NAME="에이전트 테스트";
+const FOLDER="application/vnd.google-apps.folder";
+const H={"X-Requested-With":"agent-test-web"};
+let path=[{id:ROOT,name:ROOT_NAME}];   // 현재 위치
+let items=[], sort={key:"name",dir:1}, view="list", filter="";
+const $=s=>document.querySelector(s);
+
+/* ---------- 도우미 ---------- */
+function kind(f){
+  const m=f.mimeType||"", n=(f.name||"").toLowerCase();
+  if(m===FOLDER)return["폴더","#4b5563"];
+  if(m.includes("presentation")||/\.pptx?$/.test(n))return["PPT","#d9480f"];
+  if(m.includes("spreadsheet")||/\.(xlsx?|csv)$/.test(n))return["XLS","#12805c"];
+  if(m.includes("document")||/\.docx?$/.test(n))return["DOC","#1d4ed8"];
+  if(m==="application/pdf")return["PDF","#c92a2a"];
+  if(m.startsWith("image/"))return["IMG","#7048e8"];
+  if(m.startsWith("video/"))return["영상","#0b7285"];
+  if(m.startsWith("audio/"))return["음원","#0b7285"];
+  if(/zip|compressed|tar/.test(m))return["ZIP","#7c5b2e"];
+  if(m.startsWith("text/")||/\.(md|txt|json)$/.test(n))return["TXT","#5f3dc4"];
+  return["파일","#6b7280"];
+}
+const isNative=f=>(f.mimeType||"").startsWith("application/vnd.google-apps")&&f.mimeType!==FOLDER;
+function fmtSize(b){b=+b;if(!b&&b!==0)return"—";if(!b)return"0 B";const u=["B","KB","MB","GB"];let i=0;while(b>=1024&&i<3){b/=1024;i++}return(i?b.toFixed(b<10?1:0):b)+" "+u[i]}
+function fmtDate(s){
+  const d=new Date(s),now=new Date(),diff=(now-d)/1000;
+  if(diff<60)return"방금 전"; if(diff<3600)return Math.floor(diff/60)+"분 전";
+  if(diff<86400)return Math.floor(diff/3600)+"시간 전";
+  return d.toLocaleDateString("ko-KR",{year:d.getFullYear()===now.getFullYear()?undefined:"numeric",month:"long",day:"numeric"});
+}
+function el(tag,attrs={},...kids){const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
+  kids.flat().forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c??"")));return e}
+/* ---------- Google API 직접 호출 (정적 버전) ---------- */
+const CLIENT_ID="385194438963-1bifdn1fdkcnn5ndqfuto9k8afs7jr6a.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive";
+const DRIVE="https://www.googleapis.com/drive/v3/files",SLIDES="https://slides.googleapis.com/v1/presentations";
+const FIELDS="id,name,mimeType,modifiedTime,size,webViewLink,trashed";
+let token=null,tokenExp=0,tokenClient=null;
+const allowed=new Set([ROOT]);
+const authed=()=>!!token&&Date.now()<tokenExp-30000;
+const qs=o=>Object.entries(o).map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&");
+async function gf(url,opt={}){
+  if(!authed()){showLogin();throw new Error("로그인이 필요합니다.")}
+  const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+token}});
+  if(!r.ok){let m="요청에 실패했습니다 ("+r.status+")";try{m=(await r.json()).error.message}catch{}throw new Error(m)}
+  return r}
+const gj=async(url,opt)=>(await gf(url,opt)).json();
+const jsend=(url,method,body)=>gj(url,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+/* 화면 단의 안전장치: 루트 폴더 밖 항목은 건드리지 않는다. (토큰 자체는 Drive 전체 권한이므로 보안 경계는 아님) */
+async function inScope(id){
+  if(allowed.has(id))return;
+  let cur=id;
+  for(let i=0;i<8;i++){
+    const d=await gj(`${DRIVE}/${cur}?`+qs({fields:"id,parents"}));
+    const p=(d.parents||[])[0];if(!p)break;
+    if(allowed.has(p)){allowed.add(id);return}
+    cur=p}
+  throw new Error("이 폴더 밖의 항목은 다룰 수 없습니다.")}
+async function api(url,body){
+  const u=new URL(url,location.href),q=Object.fromEntries(u.searchParams),p=u.pathname.replace(/^.*\/api\//,"");
+  if(p==="list"){
+    const fid=q.folder||ROOT;await inScope(fid);
+    const d=await gj(DRIVE+"?"+qs({q:`'${fid}' in parents and trashed=false`,pageSize:200,orderBy:"folder,name",fields:`files(${FIELDS})`}));
+    d.files.forEach(f=>allowed.add(f.id));return{folder:{id:fid},files:d.files}}
+  if(p==="deck"){
+    await inScope(q.id);
+    const d=await gj(`${SLIDES}/${q.id}?`+qs({fields:"title,slides(objectId,pageElements(shape(placeholder(type),text(textElements(textRun(content))))))"}));
+    const slides=(d.slides||[]).map(s=>{
+      let title=null;const lines=[];
+      for(const e of s.pageElements||[]){
+        const sh=e.shape||{};
+        const txt=((sh.text||{}).textElements||[]).map(t=>(t.textRun||{}).content||"").join("").trim();
+        if(!txt)continue;
+        if(["TITLE","CENTERED_TITLE"].includes((sh.placeholder||{}).type)&&title===null)title=txt.replace(/[\n\v]/g," ");
+        else lines.push(txt.slice(0,400))}
+      if(title===null&&lines.length)title=lines.shift();
+      return{id:s.objectId,title:title||"(제목 없음)",text:lines.slice(0,12)}});
+    return{title:d.title||"",slides}}
+  if(p==="folder"){await inScope(body.parent);return jsend(DRIVE+"?"+qs({fields:FIELDS}),"POST",{name:body.name,mimeType:FOLDER,parents:[body.parent]})}
+  if(p==="rename"){await inScope(body.id);return jsend(`${DRIVE}/${body.id}?`+qs({fields:FIELDS}),"PATCH",{name:body.name})}
+  if(p==="trash"){
+    if(body.id===ROOT)throw new Error("루트 폴더는 지울 수 없습니다.");
+    await inScope(body.id);return jsend(`${DRIVE}/${body.id}?`+qs({fields:FIELDS}),"PATCH",{trashed:!body.restore})}
+  throw new Error("지원하지 않는 요청입니다.")}
+async function download(f){
+  try{const b=await(await gf(`${DRIVE}/${f.id}?alt=media`)).blob();
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000)}catch(e){toast(e.message)}}
+function toast(msg,undo){
+  const t=el("div",{class:"toast"},msg);
+  if(undo){t.append(el("button",{onclick:()=>{undo();t.remove()}},"실행 취소"))}
+  $("#toasts").append(t);setTimeout(()=>t.remove(),undo?7000:3500)}
+function banner(msg){const b=$("#banner");b.style.display=msg?"block":"none";b.textContent=msg||""}
+function ask({title,msg="",value=null,ok="확인",danger=false}){
+  return new Promise(res=>{
+    const d=$("#dlg");$("#dlgTitle").textContent=title;$("#dlgMsg").textContent=msg;
+    const inp=$("#dlgInput");inp.style.display=value===null?"none":"block";if(value!==null)inp.value=value;
+    const okb=$("#dlgOk");okb.textContent=ok;okb.classList.toggle("danger",danger);
+    d.onclose=()=>res(d.returnValue==="ok"?(value===null?true:inp.value.trim()):null);
+    d.showModal();if(value!==null){inp.focus();inp.select()}})}
+
+/* ---------- 불러오기 ---------- */
+async function load(){
+  if(!authed()){showLogin();return}
+  const cur=path[path.length-1];
+  $("#card").replaceChildren(...[1,2,3,4].map(()=>el("div",{class:"skel"})));
+  try{
+    const d=await api("/api/list?folder="+encodeURIComponent(cur.id));
+    items=d.files;banner("");setStatus(true);render();
+  }catch(e){
+    items=[];setStatus(false);
+    banner(e.message);render()}
+}
+function setStatus(ok){$("#dot").classList.toggle("off",!ok);$("#status").textContent=ok?"Drive 연결됨":"연결 오류"}
+
+/* ---------- 그리기 ---------- */
+function visible(){
+  let a=items.filter(f=>f.name.toLowerCase().includes(filter));
+  const k=sort.key;
+  a.sort((x,y)=>{
+    if((x.mimeType===FOLDER)!==(y.mimeType===FOLDER))return x.mimeType===FOLDER?-1:1;
+    let r=k==="name"?x.name.localeCompare(y.name,"ko"):k==="date"?new Date(x.modifiedTime)-new Date(y.modifiedTime):(+x.size||0)-(+y.size||0);
+    return r*sort.dir});
+  return a}
+function crumbs(){
+  const nav=$("#crumbs");nav.replaceChildren();
+  path.forEach((p,i)=>{
+    if(i)nav.append(el("span",{},"›"));
+    const last=i===path.length-1;
+    nav.append(el("button",last?{"aria-current":"page"}:{onclick:()=>{path=path.slice(0,i+1);filter="";$("#q").value="";load()}},p.name))})}
+function actions(f){
+  const a=el("div",{class:"acts"});
+  const open=f.mimeType===FOLDER?null:el("a",{class:"btn sm ghost",href:f.webViewLink||"#",target:"_blank",rel:"noopener","aria-label":f.name+" 열기"},"열기");
+  if(open)a.append(open);
+  if(f.mimeType!==FOLDER&&!isNative(f))a.append(el("button",{class:"btn sm ghost","aria-label":f.name+" 다운로드",onclick:()=>download(f)},"받기"));
+  a.append(el("button",{class:"btn sm ghost","aria-label":f.name+" 이름 변경",onclick:()=>rename(f)},"이름 변경"));
+  a.append(el("button",{class:"btn sm ghost danger","aria-label":f.name+" 삭제",onclick:()=>trash(f)},"삭제"));
+  return a}
+function nameCell(f,tile){
+  const[k,c]=kind(f);
+  const badge=el("span",{class:"badge",style:"background:"+c,"aria-hidden":"true"},k);
+  const label=f.mimeType===FOLDER?el("button",{class:"link",onclick:()=>enter(f)},f.name)
+    :el("a",{href:f.webViewLink||"#",target:"_blank",rel:"noopener",title:f.name},f.name);
+  return tile?[badge,el("div",{class:"name"},label)]:el("div",{class:"name"},badge,label)}
+function render(){
+  crumbs();const a=visible();renderDecks(a.filter(isDeck));
+  $("#count").textContent=filter?`검색 결과 ${a.length}개`:`항목 ${items.length}개`;
+  const card=$("#card");card.replaceChildren();
+  if(!a.length){
+    card.append(el("div",{class:"empty"},el("strong",{},filter?"검색 결과가 없습니다":"이 폴더는 비어 있습니다"),
+      filter?"다른 단어로 검색해 보세요.":"파일을 이 화면에 끌어다 놓거나 '파일 올리기'를 누르세요."));return}
+  if(view==="grid"){
+    const g=el("div",{class:"grid"});
+    a.forEach(f=>g.append(el("div",{class:"tile"},...nameCell(f,true),
+      el("div",{class:"meta"},(f.mimeType===FOLDER?"폴더":fmtSize(f.size))+" · "+fmtDate(f.modifiedTime)),actions(f))));
+    card.append(g);return}
+  const arrow=k=>sort.key===k?(sort.dir>0?" ▲":" ▼"):"";
+  card.append(el("div",{class:"head"},
+    el("button",{onclick:()=>setSort("name")},"이름"+arrow("name")),
+    el("button",{onclick:()=>setSort("date")},"수정한 날짜"+arrow("date")),
+    el("button",{onclick:()=>setSort("size")},"크기"+arrow("size")),el("span")));
+  a.forEach(f=>card.append(el("div",{class:"row"},nameCell(f),
+    el("div",{class:"meta date"},fmtDate(f.modifiedTime)),
+    el("div",{class:"meta size"},f.mimeType===FOLDER?"—":isNative(f)?"—":fmtSize(f.size)),actions(f))))}
+function setSort(k){sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:1};render()}
+function enter(f){path.push({id:f.id,name:f.name});filter="";$("#q").value="";load()}
+
+/* ---------- 작업 ---------- */
+async function rename(f){
+  const n=await ask({title:"이름 변경",value:f.name,ok:"변경"});
+  if(!n||n===f.name)return;
+  try{await api("/api/rename",{id:f.id,name:n});toast("이름을 바꿨습니다.");load()}catch(e){toast(e.message)}}
+async function trash(f){
+  const sure=await ask({title:`'${f.name}' 삭제`,msg:"휴지통으로 옮깁니다. 바로 아래 알림에서 되돌릴 수 있습니다.",ok:"휴지통으로 이동",danger:true});
+  if(!sure)return;
+  try{await api("/api/trash",{id:f.id});load();
+    toast(`'${f.name}'을 휴지통으로 옮겼습니다.`,async()=>{try{await api("/api/trash",{id:f.id,restore:true});toast("되돌렸습니다.");load()}catch(e){toast(e.message)}})
+  }catch(e){toast(e.message)}}
+$("#newFolder").onclick=async()=>{
+  const n=await ask({title:"새 폴더",value:"",ok:"만들기"});if(!n)return;
+  try{await api("/api/folder",{name:n,parent:path[path.length-1].id});toast("폴더를 만들었습니다.");load()}catch(e){toast(e.message)}};
+
+/* 업로드 */
+$("#upload").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{uploadAll([...e.target.files]);e.target.value=""};
+function uploadAll(files){
+  if(!files.length)return;const q=$("#queue");q.style.display="block";
+  Promise.all(files.map(uploadOne)).then(()=>{load();setTimeout(()=>{if(!q.querySelector(".item:not(.done):not(.fail)"))q.style.display="none"},4000)})}
+function uploadOne(file){
+  return new Promise(res=>{
+    const fill=el("div",{class:"bar-fill"}),info=el("div",{},file.name),
+      item=el("div",{class:"item"},info,el("div",{class:"bar-track"},fill));
+    $("#queue").append(item);
+    if(file.size>100*1024*1024){item.classList.add("fail");info.textContent=file.name+" — 100MB를 넘어 올릴 수 없습니다.";return res()}
+    const x=new XMLHttpRequest();
+    if(!authed()){item.classList.add("fail");info.textContent=file.name+" — 로그인이 필요합니다.";showLogin();return res()}
+    x.open("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name");
+    x.setRequestHeader("Authorization","Bearer "+token);
+    const bd="----bd"+Math.random().toString(36).slice(2);
+    x.setRequestHeader("Content-Type","multipart/related; boundary="+bd);
+    x.upload.onprogress=e=>{if(e.lengthComputable)fill.style.width=Math.min(95,e.loaded/e.total*95)+"%"};
+    x.onload=()=>{let ok=x.status===200,msg="";try{const j=JSON.parse(x.responseText).error;msg=j.message||j}catch{}
+      fill.style.width="100%";item.classList.add(ok?"done":"fail");
+      info.textContent=ok?file.name+" — 완료":file.name+" — 실패: "+(msg||x.status);res()};
+    x.onerror=()=>{item.classList.add("fail");info.textContent=file.name+" — 업로드에 실패했습니다.";res()};
+    x.send(new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`+JSON.stringify({name:file.name,parents:[path[path.length-1].id]})+`\r\n--${bd}\r\nContent-Type: ${file.type||"application/octet-stream"}\r\n\r\n`,file,`\r\n--${bd}--`]))})}
+let dragN=0;
+addEventListener("dragenter",e=>{if(e.dataTransfer?.types.includes("Files")){dragN++;$("#drop").classList.add("on")}});
+addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("#drop").classList.remove("on")}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dragN=0;$("#drop").classList.remove("on");uploadAll([...e.dataTransfer.files])});
+
+/* 보기·검색 */
+$("#vList").onclick=()=>{view="list";$("#vList").setAttribute("aria-pressed",true);$("#vGrid").setAttribute("aria-pressed",false);render()};
+$("#vGrid").onclick=()=>{view="grid";$("#vGrid").setAttribute("aria-pressed",true);$("#vList").setAttribute("aria-pressed",false);render()};
+$("#q").oninput=e=>{filter=e.target.value.trim().toLowerCase();render()};
+addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+  if(e.key==="Escape"&&document.activeElement===$("#q")){$("#q").value="";filter="";render();$("#q").blur()}});
+
+/* ---------- 슬라이드 ---------- */
+const isDeck=f=>(f.mimeType||"").includes("vnd.google-apps.presentation");
+const deckCache={};
+const thumbCache={};
+async function setThumb(img,id,page,size){
+  const k=id+"|"+page+"|"+size;img.dataset.k=k;
+  try{
+    if(!thumbCache[k])thumbCache[k]=gj(`${SLIDES}/${id}/pages/${encodeURIComponent(page)}/thumbnail?`+qs({"thumbnailProperties.thumbnailSize":size,"thumbnailProperties.mimeType":"PNG"})).then(d=>d.contentUrl);
+    const url=await thumbCache[k];if(img.dataset.k===k)img.src=url;
+  }catch(e){delete thumbCache[k];img.classList.remove("loading")}}
+function thumbImg(id,page,size){const i=el("img",{alt:"",loading:"lazy"});setThumb(i,id,page,size);return i}
+function renderDecks(decks){
+  const box=$("#decks");box.replaceChildren();
+  box.style.display=decks.length?"block":"none";if(!decks.length)return;
+  box.append(el("h2",{},"슬라이드",el("span",{class:"count"},decks.length+"개")));
+  const g=el("div",{class:"decks"});
+  decks.forEach(f=>{
+    const img=el("img",{alt:"",loading:"lazy"}),info=el("div",{class:"meta"},fmtDate(f.modifiedTime));
+    g.append(el("div",{class:"deck",tabindex:"0",role:"button","aria-label":f.name+" 슬라이드 보기",onclick:()=>openViewer(f),
+      onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openViewer(f)}}},
+      el("div",{class:"dframe"},img),el("div",{class:"dbody"},el("strong",{},f.name),info)));
+    const fill=d=>{info.textContent=d.slides.length+"장 · "+fmtDate(f.modifiedTime);if(d.slides[0])setThumb(img,f.id,d.slides[0].id,"MEDIUM")};
+    (deckCache[f.id]?Promise.resolve(deckCache[f.id]):api("/api/deck?id="+f.id)).then(d=>{deckCache[f.id]=d;fill(d)})
+      .catch(()=>{info.textContent="미리보기를 불러오지 못했습니다"})});
+  box.append(g)}
+const V={file:null,deck:null,i:0};
+async function openViewer(f){
+  try{
+    const d=deckCache[f.id]||await api("/api/deck?id="+f.id);deckCache[f.id]=d;
+    V.file=f;V.deck=d;$("#vTitle").textContent=f.name;$("#vOpen").href=f.webViewLink;
+    const strip=$("#strip");strip.replaceChildren();
+    d.slides.forEach((s,i)=>strip.append(el("button",{class:"thumb",role:"listitem",onclick:()=>show(i),"aria-label":`${i+1}번 슬라이드: ${s.title}`},
+      el("b",{},String(i+1)),el("div",{},thumbImg(f.id,s.id,"SMALL"),el("span",{class:"t"},s.title)))));
+    show(0);$("#viewer").showModal()
+  }catch(e){toast(e.message)}}
+function show(i){
+  const s=V.deck.slides;i=Math.max(0,Math.min(s.length-1,i));V.i=i;const sl=s[i],img=$("#vImg");
+  img.classList.add("loading");img.onload=img.onerror=()=>img.classList.remove("loading");
+  setThumb(img,V.file.id,sl.id,"LARGE");img.alt=`${i+1}번 슬라이드: ${sl.title}`;
+  $("#vCount").textContent=`${i+1} / ${s.length}`;$("#vSlideTitle").textContent=sl.title;
+  $("#vText").replaceChildren(...sl.text.map(t=>el("li",{},t)));
+  $("#vPrev").disabled=i===0;$("#vNext").disabled=i===s.length-1;
+  [...$("#strip").children].forEach((b,j)=>{b.setAttribute("aria-current",j===i);if(j===i)b.scrollIntoView({block:"nearest"})})}
+$("#vPrev").onclick=()=>show(V.i-1);$("#vNext").onclick=()=>show(V.i+1);
+$("#vClose").onclick=()=>$("#viewer").close();
+$("#vFull").onclick=()=>{const st=$("#stage");(document.fullscreenElement?document.exitFullscreen():st.requestFullscreen?.())};
+$("#viewer").addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();show(V.i+1)}
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(V.i-1)}
+  if(e.key==="Home")show(0);if(e.key==="End")show(V.deck.slides.length-1)});
+$("#viewer").addEventListener("click",e=>{if(e.target===$("#viewer"))$("#viewer").close()});
+/* ---------- 로그인 (Google Identity Services, 토큰은 메모리에만) ---------- */
+function initAuth(){
+  if(!window.google||!google.accounts){return setTimeout(initAuth,200)}
+  tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:()=>{}})}
+$("#signin").onclick=()=>{
+  if(!tokenClient)return toast("로그인 준비 중입니다. 잠시 뒤 다시 눌러 주세요.");
+  tokenClient.callback=r=>{
+    if(r.error){toast("로그인에 실패했습니다: "+r.error);return}
+    token=r.access_token;tokenExp=Date.now()+(+r.expires_in)*1000;$("#signin").style.display="none";load()};
+  tokenClient.error_callback=e=>toast(e.type==="popup_closed"?"로그인 창이 닫혔습니다.":"로그인 창을 열지 못했습니다. 팝업 차단을 확인하세요.");
+  tokenClient.requestAccessToken({})};
+function showLogin(){
+  crumbs();setStatus(false);$("#status").textContent="로그인 필요";
+  const b=$("#signin");b.style.display="";b.textContent=token?"다시 로그인":"Google로 로그인";
+  $("#decks").style.display="none";$("#count").textContent="";
+  $("#card").replaceChildren(el("div",{class:"empty"},el("strong",{},"Google 로그인이 필요합니다"),
+    `본인 계정으로 로그인하면 Drive의 '${ROOT_NAME}' 폴더를 불러옵니다. 로그인 정보는 이 탭의 메모리에만 있고, Google 외의 서버로 보내지 않습니다.`,
+    el("div",{style:"margin-top:16px"},el("button",{class:"btn primary",onclick:()=>$("#signin").click()},"Google로 로그인"))))}
+initAuth();load();
+</script>
+</body>
+</html>
